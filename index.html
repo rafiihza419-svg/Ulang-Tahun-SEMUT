@@ -147,12 +147,9 @@
     .vinyl.playing { animation: spin 6s linear infinite; }
     .track-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; }
     .track-artist { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
-    .player-controls { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 18px; }
+    .player-controls { display: flex; align-items: center; justify-content: center; }
     .ctrl-btn { background: none; border: none; color: var(--text); font-size: 20px; cursor: pointer; }
-    .play-btn { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--bg-dark); font-size: 18px; display: flex; align-items: center; justify-content: center; }
-    .playlist { text-align: left; display: flex; flex-direction: column; gap: 8px; }
-    .playlist-item { padding: 10px 14px; border-radius: 12px; font-size: 13px; background: rgba(255,255,255,0.03); border: 1px solid transparent; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .playlist-item.active { background: var(--accent-soft); border-color: var(--accent); }
+    .play-btn { width: 54px; height: 54px; border-radius: 50%; background: var(--accent); color: var(--bg-dark); font-size: 20px; display: flex; align-items: center; justify-content: center; }
 
     .jar-wrap { display: flex; flex-direction: column; align-items: center; margin: 24px 0; }
     .jar {
@@ -272,17 +269,14 @@
 
     <section>
       <span class="eyebrow">— OUR SOUNDTRACK —</span>
-      <h2 class="serif" style="font-size: 38px; font-weight: 400;">Songs That Remind Me of You</h2>
+      <h2 class="serif" style="font-size: 38px; font-weight: 400;">A Song That Reminds Me of You</h2>
       <div class="player-card">
         <div class="vinyl" id="vinyl">🌼</div>
-        <div class="track-title" id="track-title">Shape Of My Heart</div>
-        <div class="track-artist" id="track-artist">Backstreet Boys</div>
+        <div class="track-title">Shape Of My Heart</div>
+        <div class="track-artist">Backstreet Boys</div>
         <div class="player-controls">
-          <button class="ctrl-btn" onclick="prevTrack()">⏮</button>
           <button class="ctrl-btn play-btn" id="play-btn" onclick="togglePlay()">▶</button>
-          <button class="ctrl-btn" onclick="nextTrack()">⏭</button>
         </div>
-        <div class="playlist" id="playlist"></div>
       </div>
     </section>
 
@@ -322,7 +316,7 @@
     </div>
   </div>
 
-  <audio id="bg-audio" loop></audio>
+  <audio id="bg-audio" src="shape-of-my-heart.mp3" loop></audio>
 
   <script>
     const SECRET_CODE = '020226';
@@ -397,42 +391,20 @@
       setTimeout(() => { box.textContent = flowerMessages[index]; box.style.opacity = '1'; }, 180);
     }
 
-    const tracks = [
-      { title: 'Shape Of My Heart', artist: 'Backstreet Boys', src: '' },
-      { title: 'Angel Baby', artist: 'Troye Sivan', src: '' },
-      { title: 'My Love', artist: 'Westlife', src: '' }
-    ];
-    let currentTrack = 0, isPlaying = false;
     const audio = document.getElementById('bg-audio');
+    let isPlaying = false;
 
-    function renderPlaylist() {
-      document.getElementById('playlist').innerHTML = tracks.map((t, i) => `
-        <div class="playlist-item ${i === currentTrack ? 'active' : ''}" onclick="selectTrack(${i})">
-          <div><strong>${i + 1}. ${t.title}</strong><br><small style="color:var(--text-muted)">${t.artist}</small></div>
-          <span>${i === currentTrack && isPlaying ? '❚❚' : '♪'}</span>
-        </div>
-      `).join('');
-      document.getElementById('track-title').textContent = tracks[currentTrack].title;
-      document.getElementById('track-artist').textContent = tracks[currentTrack].artist;
-    }
-    function selectTrack(index) {
-      currentTrack = index;
-      if (tracks[currentTrack].src) { audio.src = tracks[currentTrack].src; audio.play().catch(() => {}); }
-      isPlaying = true; updatePlayerUI();
-    }
     function togglePlay() {
-      isPlaying = !isPlaying;
-      if (tracks[currentTrack].src) { isPlaying ? audio.play().catch(() => {}) : audio.pause(); }
-      updatePlayerUI();
-    }
-    function nextTrack() { currentTrack = (currentTrack + 1) % tracks.length; if (isPlaying && tracks[currentTrack].src) { audio.src = tracks[currentTrack].src; audio.play().catch(() => {}); } updatePlayerUI(); }
-    function prevTrack() { currentTrack = (currentTrack - 1 + tracks.length) % tracks.length; if (isPlaying && tracks[currentTrack].src) { audio.src = tracks[currentTrack].src; audio.play().catch(() => {}); } updatePlayerUI(); }
-    function updatePlayerUI() {
+      if (isPlaying) {
+        audio.pause();
+        isPlaying = false;
+      } else {
+        audio.play().catch(() => {});
+        isPlaying = true;
+      }
       document.getElementById('vinyl').classList.toggle('playing', isPlaying);
       document.getElementById('play-btn').textContent = isPlaying ? '❚❚' : '▶';
-      renderPlaylist();
     }
-    renderPlaylist();
 
     const gratitudeReasons = [
       'Kamu selalu bikin aku nyaman.',
